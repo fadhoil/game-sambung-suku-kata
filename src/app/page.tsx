@@ -201,8 +201,8 @@ export default function Home() {
         <Image
           src="/logo.png"
           alt="Sambung Suku Kata"
-          width={1536}
-          height={1024}
+          width={384}
+          height={256}
           sizes="(max-width: 640px) 256px, 288px"
           priority
           className="h-auto w-64 max-w-full drop-shadow-sm sm:w-72"

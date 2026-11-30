@@ -316,4 +316,12 @@ body {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+
+  /* Balon emoji: umpan balik "emoji terkirim" yang dipicu pengguna dan hanya ~2 dtk. Aturan di
+     atas memaksanya selesai seketika, dan fill-mode "forwards" berakhir di opacity 0 = balon tak
+     pernah terlihat. Dikecualikan dari "kurangi gerakan" agar tetap naik dan membesar (pilihan
+     pemilik produk). Spesifisitas .emoji-rise mengalahkan selektor universal di atas. */
+  .emoji-rise {
+    animation: emoji-rise 2s var(--ease-out) 1 forwards !important;
+  }
 }

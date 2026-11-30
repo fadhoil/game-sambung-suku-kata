@@ -70,7 +70,7 @@
 | FR-06 | Host dapat mengeluarkan (kick) pemain, membubarkan room, dan mengakhiri permainan kapan saja. | ✅ |
 | FR-07 | Pemain non-host dapat keluar dari room. | ✅ |
 | FR-08 | Pemain yang masuk saat game berjalan menjadi penonton dan naik jadi pemain pada ronde berikutnya. | ✅ |
-| FR-09 | Voice chat tersedia di lobi dan halaman hasil (LiveKit), dengan tombol mic. | ✅ |
+| FR-09 | Voice chat tersedia di lobi dan halaman hasil (Agora RTC, kuota gratis 10.000 menit/bulan), dengan tombol mic. Mic default mati. | ✅ |
 | FR-10 | Pop-up "Cara Bermain" muncul otomatis saat masuk room dan menutup sendiri. | ✅ |
 
 ### 4.2 Pengaturan permainan (host, di lobi)

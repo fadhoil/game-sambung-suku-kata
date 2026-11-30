@@ -7,7 +7,7 @@
 ## 1. Proyek dalam 30 detik
 
 - Game kata multiplayer realtime (2–16 pemain), Bahasa Indonesia: sambung kata dengan **suku kata terakhir**.
-- **Next.js 14 (App Router) + React 18 + TypeScript strict + Tailwind 3**, backend **Supabase** (Postgres, Realtime, Storage), suara **LiveKit**, hosting **Vercel**.
+- **Next.js 14 (App Router) + React 18 + TypeScript strict + Tailwind 3**, backend **Supabase** (Postgres, Realtime, Storage), suara **Agora RTC**, hosting **Vercel**.
 - **Seluruh aturan game ada di fungsi Postgres (RPC).** Klien hanya menampilkan state dan pra-validasi.
 - Pemilik produk: Ado. Pengguna akhir: pemain di HP. UI dan teks pengguna dalam Bahasa Indonesia.
 
@@ -42,7 +42,7 @@ Tidak ada ESLint, Prettier, atau framework tes di repo. Jangan menambahkannya ta
 
 1. **Server otoritatif.** Timer, validasi kata, giliran, eliminasi, poin, kepemilikan emoji ditentukan di SQL. Jangan memindahkan keputusan ke klien, dan jangan memercayai nilai dari klien tanpa cek di server.
 2. **Klien tidak menulis tabel langsung.** Semua aksi lewat `supabase.rpc(...)` yang dibungkus di `src/lib/gameActions.ts`. Tabel sensitif tidak punya policy RLS; biarkan begitu.
-3. **Jangan membocorkan rahasia.** `SUPABASE_SERVICE_ROLE_KEY` dan `LIVEKIT_API_SECRET` hanya dipakai di route handler server, tanpa awalan `NEXT_PUBLIC_`. Jangan menulis kunci, token, atau PIN ke kode, komit, log, atau jawaban.
+3. **Jangan membocorkan rahasia.** `SUPABASE_SERVICE_ROLE_KEY` dan `AGORA_APP_CERTIFICATE` hanya dipakai di route handler server, tanpa awalan `NEXT_PUBLIC_`. Jangan menulis kunci, token, atau PIN ke kode, komit, log, atau jawaban.
 4. **Dua implementasi suku kata harus identik.** `fn_last_syllable` (SQL) adalah sumber kebenaran; `src/lib/syllable.ts` meniru. Ubah keduanya bersamaan atau tidak sama sekali.
 5. **Kamus ada di dua tempat** (JSON klien dan tabel `dictionary`). Ubah lewat jalur resmi (bagian 8.6), jangan hanya salah satunya.
 6. **Jangan menjalankan ulang migrasi lama** yang mendefinisikan versi fungsi lama sesudah migrasi yang menggantinya (mis. `migration-v11.sql` setelah `v12`).
