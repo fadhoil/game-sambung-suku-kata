@@ -5,7 +5,8 @@ import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { useRoomRealtime } from "@/lib/useRoomRealtime";
 import { getIdentity } from "@/lib/session";
-import { setRoomSettings, startGame, cancelRoom, kickPlayer, leaveRoom, getHostLock, setSpectator } from "@/lib/gameActions";
+import LockSwitch from "@/components/LockSwitch";
+import { setRoomSettings, startGame, cancelRoom, kickPlayer, leaveRoom, getHostLock, setSpectator, setRoomOpen, touchRoom } from "@/lib/gameActions";
 import PlayerChip from "@/components/PlayerChip";
 import VoiceChat from "@/components/VoiceChat";
 import TeamBuilder from "@/components/TeamBuilder";
@@ -196,6 +197,24 @@ export default function Lobby() {
     return () => clearInterval(id);
   }, [locked]);
   const lockLabel = `${Math.floor(lockLeft / 60)}:${String(lockLeft % 60).padStart(2, "0")}`;
+
+  // Heartbeat host: selama di lobi, kabari server bahwa room masih aktif. Find Lobby hanya
+  // menampilkan room yang denyutnya <75 dtk, jadi room yang host-nya sudah pergi hilang sendiri.
+  const heartbeatRoomId = room?.id;
+  useEffect(() => {
+    if (!isHost || !heartbeatRoomId || !hostPlayerId || roomStatus !== "lobby") return;
+    const ping = () => void touchRoom(heartbeatRoomId, hostPlayerId).catch(() => {});
+    ping();
+    const t = setInterval(ping, 20000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") ping();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [isHost, heartbeatRoomId, hostPlayerId, roomStatus]);
   // Admin (Admin-SSK) dikenali dari identity (persisten) atau flag is_admin
   // pada data pemain miliknya sebagai cadangan.
   const isAdmin =
@@ -239,6 +258,28 @@ export default function Lobby() {
     }
   }
 
+  // Satu tombol "Keluar Room": pemain biasa meninggalkan room; host yang keluar = membatalkan room
+  // (konfirmasi di handleCancel).
+  function handleExit() {
+    if (isHost) void handleCancel();
+    else void handleLeave();
+  }
+
+  // Terbuka/privat (host). Tampilan mengikuti nilai dari server (realtime), jadi bila gagal tidak berubah.
+  const [openBusy, setOpenBusy] = useState(false);
+  async function toggleOpen() {
+    if (!isHost || !room || !identity || openBusy) return;
+    setOpenBusy(true);
+    setError(null);
+    try {
+      await setRoomOpen(room.id, identity.playerId, room.is_open === false);
+    } catch {
+      setError("Gagal mengubah visibilitas room");
+    } finally {
+      setOpenBusy(false);
+    }
+  }
+
   async function changeMode(mode: GameMode) {
     if (!isHost || !room || !identity) return;
     await setRoomSettings(room.id, identity.playerId, mode, room.timer_seconds, room.max_lives);
@@ -274,7 +315,7 @@ export default function Lobby() {
 
   async function handleCancel() {
     if (!isHost || !room || !identity) return;
-    const yes = window.confirm("Batalkan permainan dan bubarkan room ini? Semua pemain akan keluar.");
+    const yes = window.confirm("Kamu host. Keluar berarti membatalkan room dan mengeluarkan semua pemain. Lanjut?");
     if (!yes) return;
     setBusy(true);
     try {
@@ -337,7 +378,14 @@ export default function Lobby() {
 
   return (
     <main className="mx-auto max-w-md px-5 py-4 pb-24">
-      <div className="mb-2 flex justify-end">
+      <div className="mb-2 flex items-center justify-between">
+        <button
+          onClick={handleExit}
+          className="flex min-h-[44px] items-center gap-1.5 rounded-xl bg-white px-3 text-sm font-bold text-ink shadow-soft-sm transition active:scale-95"
+          aria-label={isHost ? "Keluar room (membatalkan room)" : "Keluar room"}
+        >
+          🚪 Keluar Room
+        </button>
         <FullscreenButton compact />
       </div>
 
@@ -351,6 +399,9 @@ export default function Lobby() {
             </span>
           ))}
         </div>
+        <p className="mb-2 text-xs font-semibold text-ink-soft">
+          {room.is_open === false ? "🔒 Room privat · hanya lewat kode" : "🌐 Room terbuka · tampil di Cari Lobi"}
+        </p>
         <div className="flex flex-wrap justify-center gap-2">
           <button
             onClick={handleInvite}
@@ -464,6 +515,17 @@ export default function Lobby() {
             </div>
           </div>
 
+          <div className="flex items-center justify-between gap-3 rounded-2xl bg-bg-end p-3">
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-ink">{room.is_open === false ? "Room privat" : "Room terbuka"}</p>
+              {/* Satu baris untuk kedua keadaan agar tinggi kartu tidak melompat saat switch ditekan. */}
+              <p className="truncate text-xs text-ink-soft">
+                {room.is_open === false ? "Hanya lewat kode room" : "Tampil di Cari Lobi"}
+              </p>
+            </div>
+            <LockSwitch open={room.is_open !== false} onToggle={toggleOpen} disabled={openBusy} />
+          </div>
+
           {room.mode === "team" && (
             <TeamBuilder roomId={room.id} hostId={identity!.playerId} players={playerList} teams={teams} />
           )}
@@ -517,7 +579,7 @@ export default function Lobby() {
       )}
 
       {isHost && (
-        <div className="rise mb-2 grid grid-cols-2 gap-2" style={stagger(4)}>
+        <div className="rise mb-2" style={stagger(4)}>
           <button
             onClick={startReadyCheck}
             className="w-full rounded-2xl bg-white py-2.5 text-sm font-semibold text-ink shadow-soft-sm transition active:scale-95"
@@ -526,37 +588,20 @@ export default function Lobby() {
           >
             ✅ Ready Check
           </button>
-          <button
-            onClick={handleCancel}
-            disabled={busy}
-            className="shrink-0 rounded-2xl bg-coral-bg/20 px-4 text-sm font-bold text-coral-text transition active:scale-95 disabled:opacity-50"
-            aria-label="Batalkan permainan"
-            title="Batalkan permainan"
-          >
-            ❌ Batalkan Room
-          </button>
         </div>
       )}
 
-      {/* Admin (bukan host): batalkan + keluar, keduanya balik ke kamus-admin */}
-      {!isHost && (
-        <div className="rise mt-2 flex items-stretch gap-2" style={stagger(5)}>
-          {isAdmin && (
-            <button
-              onClick={handleAdminCancel}
-              disabled={busy}
-              className="shrink-0 rounded-2xl bg-coral-bg/20 px-4 text-sm font-bold text-coral-text transition active:scale-95 disabled:opacity-50"
-              aria-label="Batalkan permainan"
-              title="Batalkan permainan"
-            >
-              ❌ Batalkan Room
-            </button>
-          )}
+      {/* Admin (bukan host): satu-satunya cara admin membubarkan room orang lain; keluar biasa lewat tombol atas. */}
+      {!isHost && isAdmin && (
+        <div className="rise mt-2" style={stagger(5)}>
           <button
-            onClick={handleLeave}
-            className="flex-1 rounded-2xl bg-white py-3 text-sm font-bold text-coral-text shadow-soft-sm transition active:scale-95"
+            onClick={handleAdminCancel}
+            disabled={busy}
+            className="w-full rounded-2xl bg-coral-bg/20 py-3 text-sm font-bold text-coral-text transition active:scale-95 disabled:opacity-50"
+            aria-label="Batalkan permainan (admin)"
+            title="Batalkan permainan (admin)"
           >
-            🚪 {isAdmin ? "Keluar Room (Admin)" : "Keluar Room"}
+            ❌ Batalkan Room (Admin)
           </button>
         </div>
       )}

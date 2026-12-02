@@ -187,6 +187,8 @@ Overlay `fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backd
 | **Pilihan avatar** | Satu baris geser, tombol 44 px, `snap-x snap-proximity`, avatar terpilih `avatar-pop` + `ring-2 ring-accent-to`, otomatis digulir ke tengah |
 | **Pil skor/koin** (`PointsPill`) | Kapsul putih kecil, ikon 🏆/🪙 + angka |
 | **Ticker berita** (`NewsTicker`) | Tinggi 36 px, gradien biru, satu baris, teks bergerak 60 px/dtk, jeda 3 dtk antar berita, nama dicetak tebal, berhenti saat disentuh |
+| **Switch gembok** (`LockSwitch`, terbuka/privat) | Tombol `role="switch"` 44 px; trek 72×36 px (`bg-ink/15`, gradien memudar masuk saat terbuka), bulatan putih 28 px bergeser dengan spring. Di dalamnya gembok SVG: **terbuka** = kait terangkat dan terayun lepas (520 ms) plus riak; **privat** = kait turun memantul dan badan gembok memadat sekejap (380 ms). Animasi hanya dimainkan setelah ditekan; hanya `transform`/`opacity` (warna ikon berganti halus). Keterangan di sebelahnya dibuat satu baris untuk kedua keadaan agar tinggi kartu tidak melompat |
+| **Daftar pilihan dalam modal** (`FindLobbyModal`) | Modal dari bawah di HP; daftar `overflow-y-auto overscroll-contain` dengan tinggi maks. 80vh; tiap baris `rounded-2xl bg-bg-end/60`, tombol Gabung 44 px; keadaan memuat, kosong, galat |
 | **Balon emoji** (`EmojiBubbles`, `.emoji-rise`) | Naik 2 dtk dari tengah-bawah, ukuran 48 px, acak 30–70% horizontal |
 | **Panel reaksi** (`ReactionLayer`) | 3 tombol emoji tetap di bawah, slot kustom menggantikan bawaan |
 | **Timer** (`TimerRing`) | Cincin SVG; menipis → `heartbeat` |
@@ -220,7 +222,7 @@ Overlay `fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backd
 ### 7.3 Aturan
 1. Animasikan **hanya** `transform` dan `opacity` (juga `filter` untuk efek blur singkat). Jangan animasikan `width/height/top/left`.
 2. Durasi interaksi 150–400 ms; hiasan latar boleh lambat.
-3. Blok `@media (prefers-reduced-motion: reduce)` di `globals.css` wajib tetap ada; gerak berulang di komponen (mis. ticker) harus punya cabang diam.
+3. Blok `@media (prefers-reduced-motion: reduce)` di `globals.css` wajib tetap ada; gerak berulang di komponen (mis. ticker) harus punya cabang diam. Pengecualian yang disengaja (pilihan pemilik produk): balon emoji `.emoji-rise` dan switch gembok `.lock-switch` tetap beranimasi walau pengguna memilih kurangi gerakan; keduanya singkat, sekali jalan, dan dipicu langsung oleh sentuhan pengguna.
 4. Elemen yang bergerak tidak boleh menutupi input atau tombol (`pointer-events-none`).
 5. Untuk animasi berbasis JS (mis. ticker) pakai Web Animations API, bersihkan di `useEffect` cleanup.
 

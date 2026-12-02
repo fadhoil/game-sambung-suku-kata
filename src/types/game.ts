@@ -12,6 +12,8 @@ export interface Room {
   max_lives: number;
   host_player_id: string | null;
   current_round_id: string | null;
+  /** true = terbuka (tampil di Find Lobby); false = privat (hanya lewat kode). */
+  is_open: boolean;
   created_at: string;
 }
 

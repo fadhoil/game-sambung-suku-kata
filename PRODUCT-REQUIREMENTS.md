@@ -72,6 +72,9 @@
 | FR-08 | Pemain yang masuk saat game berjalan menjadi penonton dan naik jadi pemain pada ronde berikutnya. | ✅ |
 | FR-09 | Voice chat tersedia di lobi dan halaman hasil (Agora RTC, kuota gratis 10.000 menit/bulan), dengan tombol mic. Mic default mati. | ✅ |
 | FR-10 | Pop-up "Cara Bermain" muncul otomatis saat masuk room dan menutup sendiri. | ✅ |
+| FR-14 | **Cari Lobi:** beranda menampilkan daftar room terbuka (host aktif, masih di lobi, belum penuh) yang bisa dimasuki langsung tanpa kode. Daftar diperbarui otomatis. | 🆕 |
+| FR-15 | **Terbuka/privat:** host dapat mengaktifkan switch di lobi. Terbuka (default) = tampil di Cari Lobi; privat = tidak tampil, hanya bisa dimasuki lewat kode. Status terlihat oleh semua pemain. Switch berupa gembok beranimasi (terkunci = privat, terbuka = terbuka). | 🆕 |
+| FR-16 | **Satu tombol Keluar Room** di lobi untuk semua pemain. Pemain biasa meninggalkan room; bila **host** yang keluar, room dibatalkan dan semua pemain keluar (dengan konfirmasi). Tombol "Batalkan Room" terpisah dihapus; admin non-host tetap punya tombol batalkan sendiri untuk membubarkan room orang lain. | 🆕 |
 
 ### 4.2 Pengaturan permainan (host, di lobi)
 
@@ -230,6 +233,8 @@ Angka berikut berasal dari `fn_pts_cfg` (satu tempat untuk mengubah aturan poin)
 | 8 | `functions.sql` dan `migration-v16.sql` versi terbaru belum ada di GitHub saat dokumen ini ditulis. | Repo bisa tidak sinkron dengan database. |
 | 9 | Next.js 14.2.15 memiliki anjuran patch keamanan. | Upgrade ke 14.2.33+ lalu uji ulang build. |
 | 10 | Toko sebelumnya tersembunyi dari beranda; kini ada tombol langsung. | Pastikan katalog emoji siap sebelum rilis ke semua pemain. |
+| 12 | Find Lobby memakai heartbeat host (< 75 detik). Host yang HP-nya tidur atau tab-nya di latar belakang lebih lama dari itu hilang dari daftar. | Wajar; muncul lagi saat host kembali ke tab lobi. |
+| 13 | Room terbuka (default) menampilkan kode dan nama host ke publik, sehingga orang asing bisa masuk. | Host bisa mengubah ke privat atau mengeluarkan pemain; pertimbangkan batas jumlah pemain atau kata sandi bila perlu. |
 
 ### Pertanyaan terbuka
 - Apakah koin hasil pembelian emoji yang dihapus perlu dikembalikan?

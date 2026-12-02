@@ -455,6 +455,41 @@ export async function listActiveRooms(pin: string): Promise<ActiveRoom[]> {
   return (data ?? []) as ActiveRoom[];
 }
 
+// ---------- Find Lobby (room terbuka/privat) ----------
+
+export interface OpenRoom {
+  code: string;
+  host_name: string;
+  host_avatar: string;
+  player_count: number;
+  mode: GameMode;
+  timer_seconds: number;
+  max_lives: number;
+  created_at: string;
+}
+
+/** Room terbuka yang masih di lobi, belum penuh, dan host-nya aktif (terbaru dulu). */
+export async function listOpenRooms(): Promise<OpenRoom[]> {
+  const { data, error } = await supabase.rpc("list_open_rooms");
+  if (error) throw error;
+  return (data ?? []) as OpenRoom[];
+}
+
+/** Host: buka/privatkan room (hanya di lobi). */
+export async function setRoomOpen(roomId: string, playerId: string, open: boolean) {
+  const { error } = await supabase.rpc("set_room_open", {
+    p_room_id: roomId,
+    p_player_id: playerId,
+    p_open: open,
+  });
+  if (error) throw error;
+}
+
+/** Host: denyut "masih di lobi" agar room tetap tampil di Find Lobby. Galat diabaikan (best-effort). */
+export async function touchRoom(roomId: string, playerId: string) {
+  await supabase.rpc("touch_room", { p_room_id: roomId, p_player_id: playerId });
+}
+
 /** Admin: ambil daftar usulan pending (butuh PIN yang benar). */
 export async function listSuggestions(pin: string): Promise<WordSuggestion[]> {
   const { data, error } = await supabase.rpc("list_suggestions", { p_pin: pin });

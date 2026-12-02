@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import NewsTicker from "@/components/NewsTicker";
+import FindLobbyModal from "@/components/FindLobbyModal";
 import { useRouter } from "next/navigation";
 import { createRoom, joinRoom, findActiveSession, type ActiveSession } from "@/lib/gameActions";
 import AccountBar from "@/components/AccountBar";
@@ -40,6 +41,7 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [showScanner, setShowScanner] = useState(false);
+  const [showFind, setShowFind] = useState(false);
   const [resume, setResume] = useState<ActiveSession | null>(null);
   const [dismissedResume, setDismissedResume] = useState(false);
   const jingleRef = useRef(false);
@@ -210,6 +212,29 @@ export default function Home() {
         <span className="mt-2 inline-block rounded-full bg-gradient-to-r from-accent-from to-accent-to px-4 py-1.5 text-sm font-bold text-ink shadow-soft-sm">
           2–16 pemain
         </span>
+
+        {/* Tombol menu utama dalam 1 baris di bawah badge "2–16 pemain" */}
+        <div className="mt-4 flex w-full flex-nowrap items-center justify-center gap-1.5">
+          <Link
+            href="/leaderboard"
+            className="whitespace-nowrap rounded-2xl bg-white px-3 py-2 text-xs font-bold text-ink shadow-soft-sm transition hover:-translate-y-0.5 active:scale-95 sm:px-3.5 sm:text-sm"
+          >
+            🏆 Papan Peringkat
+          </Link>
+          <Link
+            href="/toko"
+            className="whitespace-nowrap rounded-2xl bg-white px-3 py-2 text-xs font-bold text-ink shadow-soft-sm transition hover:-translate-y-0.5 active:scale-95 sm:px-3.5 sm:text-sm"
+          >
+            🛒 Toko
+          </Link>
+          <button
+            type="button"
+            onClick={() => setShowFind(true)}
+            className="whitespace-nowrap rounded-2xl bg-white px-3 py-2 text-xs font-bold text-ink shadow-soft-sm transition hover:-translate-y-0.5 active:scale-95 sm:px-3.5 sm:text-sm"
+          >
+            🔍 Cari Lobi Terbuka
+          </button>
+        </div>
       </div>
 
       <NewsTicker />
@@ -327,23 +352,25 @@ export default function Home() {
         </div>
 
         {tab === "join" && (
-          <div className="mb-4 flex animate-pop-in items-center gap-2">
-            <input
-              value={code}
-              onChange={(e) => setCode(e.target.value.toUpperCase())}
-              placeholder="KODE ROOM"
-              maxLength={6}
-              className="w-full rounded-2xl bg-bg-end px-4 py-3 text-center text-xl font-extrabold tracking-[0.3em] text-ink outline-none focus:ring-2 focus:ring-accent-to"
-            />
-            <button
-              type="button"
-              onClick={() => setShowScanner(true)}
-              className="flex shrink-0 items-center justify-center rounded-2xl bg-gradient-to-r from-accent-from to-accent-to px-4 py-3 shadow-soft-sm active:scale-95"
-              aria-label="Scan QR untuk gabung"
-              title="Scan QR"
-            >
-              <Image src="/qr-icon.png" alt="" width={24} height={24} className="h-6 w-6" />
-            </button>
+          <div className="mb-4 animate-pop-in">
+            <div className="flex items-center gap-2">
+              <input
+                value={code}
+                onChange={(e) => setCode(e.target.value.toUpperCase())}
+                placeholder="KODE ROOM"
+                maxLength={6}
+                className="w-full rounded-2xl bg-bg-end px-4 py-3 text-center text-xl font-extrabold tracking-[0.3em] text-ink outline-none focus:ring-2 focus:ring-accent-to"
+              />
+              <button
+                type="button"
+                onClick={() => setShowScanner(true)}
+                className="flex shrink-0 items-center justify-center rounded-2xl bg-gradient-to-r from-accent-from to-accent-to px-4 py-3 shadow-soft-sm active:scale-95"
+                aria-label="Scan QR untuk gabung"
+                title="Scan QR"
+              >
+                <Image src="/qr-icon.png" alt="" width={24} height={24} className="h-6 w-6" />
+              </button>
+            </div>
           </div>
         )}
 
@@ -362,22 +389,7 @@ export default function Home() {
         </button>
       </div>
 
-      <div className="rise flex flex-wrap justify-center gap-2" style={stagger(4)}>
-        <Link
-          href="/leaderboard"
-          className="rounded-2xl bg-white px-5 py-2.5 text-sm font-bold text-ink shadow-soft-sm transition hover:-translate-y-0.5 active:scale-95"
-        >
-          🏆 Papan Peringkat
-        </Link>
-        <Link
-          href="/toko"
-          className="rounded-2xl bg-white px-5 py-2.5 text-sm font-bold text-ink shadow-soft-sm transition hover:-translate-y-0.5 active:scale-95"
-        >
-          🛒 Toko
-        </Link>
-      </div>
-
-      <p className="rise text-center text-xs text-ink-soft" style={stagger(5)}>
+      <p className="rise text-center text-xs text-ink-soft" style={stagger(4)}>
         Main bareng lewat HP masing-masing. Sambung kata dari suku kata terakhir.{" "}
         <Link
           href="/tentang"
@@ -386,6 +398,17 @@ export default function Home() {
           Tentang game
         </Link>
       </p>
+
+      <FindLobbyModal
+        open={showFind}
+        onClose={() => setShowFind(false)}
+        busy={busy}
+        onJoin={(c) => {
+          setShowFind(false);
+          setCode(c);
+          handleJoin(c); // bila nama belum diisi, handleJoin menampilkan "Isi nama dulu ya"
+        }}
+      />
 
       {showScanner && (
         <QrScanner

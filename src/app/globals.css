@@ -304,10 +304,42 @@ body {
   100% { opacity: 0; transform: translateY(-70vh) scale(2.6); }
 }
 
+/* ---- Switch gembok terbuka/privat (LockSwitch) ---- */
+.lock-switch .lock-thumb { transition: transform 420ms var(--spring); }
+.lock-switch .lock-track-on { transition: opacity 260ms ease; }
+.lock-switch .lock-icon { transition: color 260ms ease; }
+.lock-switch .lock-shackle { transform-box: view-box; transform-origin: 16.5px 11px; }
+.lock-switch .lock-body { transform-box: fill-box; transform-origin: 50% 100%; }
+/* Terbuka: kait terangkat lalu terayun lepas dari sisi kiri (pelan, halus). */
+.lock-switch[data-open="true"] .lock-shackle {
+  transform: translateY(-2.5px) rotate(32deg);
+  transition: transform 520ms var(--ease-out);
+}
+/* Privat: kait turun cepat dan sedikit memantul (spring) seperti mengunci. */
+.lock-switch[data-open="false"] .lock-shackle {
+  transform: none;
+  transition: transform 380ms var(--spring);
+}
+/* Hanya setelah ditekan: badan gembok memadat sekejap saat terkunci; riak saat terbuka. */
+.lock-switch[data-touched="true"][data-open="false"] .lock-body { animation: lock-clack 380ms var(--ease-out) 180ms; }
+.lock-switch[data-touched="true"][data-open="true"] .lock-ring { animation: lock-ring 650ms var(--ease-out); }
+@keyframes lock-clack {
+  0%   { transform: scaleY(1); }
+  35%  { transform: scaleY(0.86); }
+  70%  { transform: scaleY(1.06); }
+  100% { transform: scaleY(1); }
+}
+@keyframes lock-ring {
+  0%   { opacity: 0.7; transform: scale(0.92); }
+  100% { opacity: 0;   transform: scale(1.3); }
+}
+
 /* Hormati preferensi "kurangi gerakan". Iteration-count 1 penting: tanpa itu
    animasi infinite dengan durasi ~0 akan berkedip terus. */
 @media (prefers-reduced-motion: reduce) {
-  *,
+  /* Switch gembok (.lock-switch) dikecualikan: gerak kait/geser-nya adalah umpan balik langsung
+     atas sentuhan pengguna dan hanya ~0,5 dtk; tanpa pengecualian gembok langsung berganti. */
+  *:not(.lock-switch, .lock-switch *),
   *::before,
   *::after {
     animation-duration: 0.001ms !important;

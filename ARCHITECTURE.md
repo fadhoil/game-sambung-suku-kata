@@ -69,7 +69,7 @@ game-sambung-suku-kata/
 ├── supabase/
 │   ├── schema.sql              # tabel awal, RLS, publikasi realtime
 │   ├── functions.sql           # SEMUA fungsi RPC logika game (versi terbaru)
-│   └── migration-v2 … v17.sql  # perubahan skema bertahap
+│   └── migration-v2 … v19.sql  # perubahan skema bertahap
 ├── public/                     # logo, ikon QR
 └── src/
     ├── app/
@@ -101,7 +101,7 @@ Tabel dibagi menurut domain (nama dari migrasi dan pemanggilan RPC).
 
 | Domain | Tabel | Isi singkat |
 |---|---|---|
-| **Game inti** | `rooms`, `players`, `teams`, `rounds`, `moves`, `used_words` | Status room, mode, timer, nyawa; pemain (nyawa, hidup, `turn_order`, `turn_done`, penonton, admin); tim; ronde aktif (suku kata target, subjek aktif, deadline, `relaxed`); riwayat kata; anti-duplikat |
+| **Game inti** | `rooms` (termasuk `is_open`), `players`, `teams`, `rounds`, `moves`, `used_words`, `room_heartbeat` | Status room, mode, timer, nyawa; pemain (nyawa, hidup, `turn_order`, `turn_done`, penonton, admin); tim; ronde aktif (suku kata target, subjek aktif, deadline, `relaxed`); riwayat kata; anti-duplikat |
 | **Kamus** | `dictionary`, `word_suggestions` | Kata valid untuk validasi server; usulan kata pemain (pending/approved/rejected) |
 | **Akun dan poin** | `accounts`, `player_keys`, `point_ledger`, `round_results`, `host_penalties` | Akun per perangkat (hash token, soft-delete); kunci perangkat; buku besar skor 🏆 dan koin 🪙; hasil poin per pemain per ronde (termasuk guest); penalti host |
 | **Toko** | `emojis`, `account_emojis`, `account_emoji_slots` | Katalog emoji; kepemilikan; 3 slot terpasang per akun |
@@ -120,7 +120,7 @@ Klien tidak pernah menulis tabel langsung. Semua aksi lewat `supabase.rpc(...)` 
 
 | Domain | RPC |
 |---|---|
-| Room dan sesi | `create_room`, `join_room`, `leave_room`, `cancel_room`, `kick_player`, `set_room_settings`, `set_connected`, `set_spectator`, `find_active_session`, `play_again` |
+| Room dan sesi | `create_room`, `join_room`, `leave_room`, `cancel_room`, `kick_player`, `set_room_settings`, `set_room_open`, `list_open_rooms`, `touch_room`, `set_connected`, `set_spectator`, `find_active_session`, `play_again` |
 | Tim | `upsert_team`, `assign_player_team`, `remove_player_team` |
 | Permainan | `start_game`, `submit_word`, `resolve_timeout`, `end_game`, `end_game_preview`, `get_host_lock`, `get_round_points` |
 | Akun dan poin | `register_account`, `get_accounts`, `delete_account`, `get_leaderboard` |
@@ -202,6 +202,12 @@ Pakai di room ───► ReactionLayer ─► broadcast "emoji:custom" {image_
 - **Kuota:** paket gratis Agora 10.000 menit per bulan. Karena klien join otomatis saat masuk lobi/hasil, pendengar pasif kemungkinan ikut terhitung; pantau di Agora Console > Usage.
 - **Celah yang diketahui:** endpoint token belum memeriksa bahwa room ada dan pemain tergabung, jadi siapa pun yang tahu URL-nya bisa membuat token dan memakai kuota.
 
+### 6.9 Find Lobby dan room terbuka/privat
+- **Terbuka/privat:** kolom `rooms.is_open` (default `true`). Host mengubahnya lewat `set_room_open` (hanya host, hanya saat room masih di lobi). Room privat tidak pernah tampil di daftar, tetapi tetap bisa dimasuki lewat kode karena `join_room` tidak memeriksa `is_open`.
+- **Heartbeat:** halaman lobi host memanggil `touch_room` setiap 20 detik (dan saat tab kembali terlihat). Denyut disimpan di tabel terpisah `room_heartbeat` agar tidak memicu event realtime ke semua pemain di room.
+- **Daftar:** `list_open_rooms()` hanya mengembalikan room yang terbuka, berstatus lobi, belum penuh (< 16 pemain, penonton tidak dihitung), dan denyut host < 75 detik, terbaru dulu, maksimal 30. Dengan begitu room yang host-nya sudah menutup tab hilang sendiri. `FindLobbyModal` memuat ulang daftar tiap 5 detik selama terbuka; memilih room menjalankan alur `join_room` yang sama seperti memakai kode.
+- **Catatan:** kode room dan nama host room terbuka memang tampil ke publik. Host dapat mengeluarkan pemain yang tidak diinginkan.
+
 ---
 
 ## 7. Klien: modul `src/lib`
@@ -228,7 +234,7 @@ Pakai di room ───► ReactionLayer ─► broadcast "emoji:custom" {image_
 | Kelompok | Komponen |
 |---|---|
 | Permainan | `WordChain`, `WordInput`, `TimerRing`, `Countdown`, `PlayerChip`, `RelaxNotice`, `RoundPoints`, `Confetti`, `EndGameConfirm` |
-| Lobi dan room | `TeamBuilder`, `QrModal`, `QrScanner`, `RulesModal`, `VoiceChat`, `ReactionLayer` |
+| Lobi dan room | `TeamBuilder`, `QrModal`, `QrScanner`, `RulesModal`, `VoiceChat`, `ReactionLayer`, `FindLobbyModal`, `LockSwitch` |
 | Akun dan poin | `AccountBar`, `AccountPrompt`, `AccountSwitcher`, `PointsPill` |
 | Hasil | `ShareCard` (dirender jadi PNG) |
 | Emoji | `EmojiBubbles`, `EmojiFileFields`, `EmojiInventory`, `EmojiAdmin`, `EmojiSuggestionsAdmin` |

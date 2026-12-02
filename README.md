@@ -41,6 +41,9 @@ Tidak perlu instal atau mendaftar: buka [ado-sambung-kata.vercel.app](https://ad
 
 **Sosial**
 - 📷 Gabung lewat **kode room**, **link undangan**, atau **scan QR**
+- 🔍 **Cari Lobi**: lihat room terbuka dan gabung langsung tanpa kode
+- 🌐 / 🔒 Host memilih room **terbuka** (default, tampil di Cari Lobi) atau **privat** (hanya lewat kode), dengan switch gembok beranimasi
+- 🚪 Satu tombol **Keluar Room** di lobi; bila host yang keluar, room dibatalkan
 - 🎙️ **Voice chat** di lobi dan halaman hasil (Agora RTC)
 - 😀 **Reaksi emoji** melayang di room, bisa memakai emoji dari toko
 - 📤 **Bagikan hasil** sebagai gambar (WhatsApp, Instagram, dll.)
@@ -61,8 +64,8 @@ Tidak perlu instal atau mendaftar: buka [ado-sambung-kata.vercel.app](https://ad
 ## Cara main
 
 1. **Host** membuat room dan mendapat kode 6 karakter (atau bagikan QR/link).
-2. **Pemain lain** bergabung lewat kode di HP masing-masing.
-3. Host memilih mode, timer, dan nyawa, lalu menekan **Mulai**.
+2. **Pemain lain** bergabung lewat kode, QR, atau link di HP masing-masing, atau langsung lewat **Cari Lobi** bila room terbuka.
+3. Host memilih mode, timer, nyawa, dan apakah room **terbuka** atau **privat**, lalu menekan **Mulai**.
 4. Setelah hitung mundur 5 detik, pemain yang mendapat giliran mengetik kata yang:
    - diawali **suku kata target** (ditampilkan sebagai "Sambung dari: -XXX"),
    - **ada di kamus**,
@@ -108,7 +111,7 @@ Prinsip utama: **seluruh aturan game dijalankan di fungsi Postgres (RPC `SECURIT
 2. Buka **SQL Editor**, lalu jalankan berurutan:
    1. `supabase/schema.sql`
    2. `supabase/functions.sql`
-   3. `supabase/migration-v2.sql` sampai `supabase/migration-v17.sql`, **sesuai nomor** (masing-masing aman diulang, tetapi jangan menjalankan ulang migrasi lama sesudah migrasi yang menggantinya)
+   3. `supabase/migration-v2.sql` sampai `supabase/migration-v19.sql`, **sesuai nomor** (masing-masing aman diulang, tetapi jangan menjalankan ulang migrasi lama sesudah migrasi yang menggantinya)
    4. `supabase/functions.sql` **sekali lagi** (aman diulang; memastikan fungsi terbaru yang dipakai)
 3. Buka **Project Settings → API** dan salin `Project URL`, `anon public` key, dan `service_role` key.
 
@@ -185,7 +188,7 @@ Buka `/kamus-admin` (dilindungi PIN). Fungsinya:
 ```
 ├── data/                    # kamus kata (JSON)
 ├── scripts/                 # seed kamus, bangun kamus KBBI
-├── supabase/                # schema.sql, functions.sql, migration-v2 … v17
+├── supabase/                # schema.sql, functions.sql, migration-v2 … v19
 └── src/
     ├── app/                 # Beranda, room (lobi/play/hasil), toko, usulkan-emoji,
     │                        # leaderboard, kamus-admin, api/ (route server)
