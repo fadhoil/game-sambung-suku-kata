@@ -219,7 +219,7 @@ Pakai di room ───► ReactionLayer ─► broadcast "emoji:custom" {image_
 | `useRoomRealtime.ts` | Langganan kanal `room:{id}` ke `rooms`, `players`, `teams`, `rounds`; menyusun state room |
 | `usePresence.ts` | Kanal presence `presence:{KODE}`; status online pemain |
 | `useRoomReactions.ts` | Kanal broadcast `reactions:{KODE}`: reaksi bawaan, emoji kustom, ready-check |
-| `session.ts` | Identitas room, `deviceId`, akun dan token (`ssk:identity`, `ssk:deviceId`, `ssk:accounts`, `ssk:deviceKey`) |
+| `session.ts` | Identitas room, `deviceId`, akun dan token (`ssk:identity`, `ssk:deviceId`, `ssk:accounts`, `ssk:deviceKey`, `ssk:welcomeSeen`) |
 | `syllable.ts`, `dictionary.ts` | Pemisah suku kata dan kamus klien (JSON dari `data/`) |
 | `sound.ts` | Efek suara Web Audio, tombol mute |
 | `emojiLimits.ts` | Konstanta batas emoji (dipakai klien **dan** server) |
@@ -239,7 +239,7 @@ Pakai di room ───► ReactionLayer ─► broadcast "emoji:custom" {image_
 | Hasil | `ShareCard` (dirender jadi PNG) |
 | Emoji | `EmojiBubbles`, `EmojiFileFields`, `EmojiInventory`, `EmojiAdmin`, `EmojiSuggestionsAdmin` |
 | Usulan | `SuggestWordModal` |
-| Umum | `NewsTicker`, `FullscreenButton`, `MuteButton`, `SoundProvider` |
+| Umum | `NewsTicker`, `FullscreenButton`, `MuteButton`, `SoundProvider`, `WelcomeModal` |
 
 Hampir semua halaman adalah Client Component (`"use client"`) karena bergantung pada realtime, `localStorage`, dan audio.
 

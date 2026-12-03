@@ -165,6 +165,7 @@
 | FR-90 | Efek suara menyeluruh (klik, hitung mundur, timer menipis, kata valid/salah, eliminasi, fanfare) dengan tombol mute. | ✅ |
 | FR-91 | Layar penuh di beranda, lobi, dan permainan. | ✅ |
 | FR-92 | Beranda ringkas: pilihan avatar satu baris yang bisa digeser, avatar terpilih otomatis terlihat. | 🆕 |
+| FR-93 | **Pop-up sambutan** di beranda menjelaskan tiga hal awal: cara membuat room, cara bergabung (kode, QR, link, Cari Lobi), dan akun opsional (didaftarkan setelah game pertama; maks. 3 per perangkat). Tampil otomatis **sekali** pada kunjungan pertama (tidak saat datang lewat link undangan, room dibubarkan, atau dikeluarkan), dan bisa dibuka lagi lewat tautan "Cara mulai" di bawah halaman. | 🆕 |
 
 ---
 

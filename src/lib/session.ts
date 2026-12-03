@@ -41,6 +41,25 @@ export function getIdentity(roomCode: string): Identity | null {
  * ID unik per device (persisten di localStorage). Dipakai server untuk
  * mencegah satu device menjadi beberapa pemain di room yang sama.
  */
+const WELCOME_KEY = "ssk:welcomeSeen";
+
+/** Pop-up sambutan di beranda sudah pernah ditutup? Storage tak tersedia dianggap "sudah" (tak diulang terus). */
+export function hasSeenWelcome(): boolean {
+  try {
+    return localStorage.getItem(WELCOME_KEY) === "1";
+  } catch {
+    return true;
+  }
+}
+
+export function markWelcomeSeen() {
+  try {
+    localStorage.setItem(WELCOME_KEY, "1");
+  } catch {
+    /* tidak tersedia: abaikan */
+  }
+}
+
 const DEVICE_KEY = "ssk:deviceId";
 
 export function getDeviceId(): string {

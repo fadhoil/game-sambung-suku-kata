@@ -5,10 +5,11 @@ import Image from "next/image";
 import Link from "next/link";
 import NewsTicker from "@/components/NewsTicker";
 import FindLobbyModal from "@/components/FindLobbyModal";
+import WelcomeModal from "@/components/WelcomeModal";
 import { useRouter } from "next/navigation";
 import { createRoom, joinRoom, findActiveSession, type ActiveSession } from "@/lib/gameActions";
 import AccountBar from "@/components/AccountBar";
-import { saveIdentity, randomAvatar, AVATARS, getAccount, type Account } from "@/lib/session";
+import { saveIdentity, randomAvatar, AVATARS, getAccount, hasSeenWelcome, markWelcomeSeen, type Account } from "@/lib/session";
 import FullscreenButton from "@/components/FullscreenButton";
 import MuteButton from "@/components/MuteButton";
 import QrScanner from "@/components/QrScanner";
@@ -42,6 +43,7 @@ export default function Home() {
   const [notice, setNotice] = useState<string | null>(null);
   const [showScanner, setShowScanner] = useState(false);
   const [showFind, setShowFind] = useState(false);
+  const [showWelcome, setShowWelcome] = useState(false);
   const [resume, setResume] = useState<ActiveSession | null>(null);
   const [dismissedResume, setDismissedResume] = useState(false);
   const jingleRef = useRef(false);
@@ -76,6 +78,11 @@ export default function Home() {
     }
     if (params.get("kicked")) {
       setNotice("Kamu telah dikeluarkan dari room oleh host.");
+    }
+    // Pop-up sambutan: sekali saja (kunjungan pertama), dan tidak saat pemain datang lewat alur lain
+    // (link undangan, room dibubarkan, dikeluarkan). Dibaca di sini karena query dibersihkan di bawah.
+    if (!joinCode && !params.get("dismissed") && !params.get("kicked") && !hasSeenWelcome()) {
+      setShowWelcome(true);
     }
     // Bersihkan query dari URL agar rapi (tanpa reload).
     if (joinCode || params.get("dismissed") || params.get("kicked")) {
@@ -214,7 +221,7 @@ export default function Home() {
         </span>
 
         {/* Tombol menu utama dalam 1 baris di bawah badge "2–16 pemain" */}
-        <div className="mt-4 flex w-full flex-nowrap items-center justify-center gap-1.5">
+        <div className="mt-4 flex w-full flex-wrap items-center justify-center gap-1.5">
           <Link
             href="/leaderboard"
             className="whitespace-nowrap rounded-2xl bg-white px-3 py-2 text-xs font-bold text-ink shadow-soft-sm transition hover:-translate-y-0.5 active:scale-95 sm:px-3.5 sm:text-sm"
@@ -232,7 +239,7 @@ export default function Home() {
             onClick={() => setShowFind(true)}
             className="whitespace-nowrap rounded-2xl bg-white px-3 py-2 text-xs font-bold text-ink shadow-soft-sm transition hover:-translate-y-0.5 active:scale-95 sm:px-3.5 sm:text-sm"
           >
-            🔍 Cari Lobi Terbuka
+            🔍 Cari Lobi
           </button>
         </div>
       </div>
@@ -397,7 +404,23 @@ export default function Home() {
         >
           Tentang game
         </Link>
+        {" · "}
+        <button
+          type="button"
+          onClick={() => setShowWelcome(true)}
+          className="font-bold text-ink underline decoration-accent-to decoration-2 underline-offset-2"
+        >
+          Cara mulai
+        </button>
       </p>
+
+      <WelcomeModal
+        open={showWelcome}
+        onClose={() => {
+          setShowWelcome(false);
+          markWelcomeSeen();
+        }}
+      />
 
       <FindLobbyModal
         open={showFind}

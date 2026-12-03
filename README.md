@@ -57,6 +57,7 @@ Tidak perlu instal atau mendaftar: buka [ado-sambung-kata.vercel.app](https://ad
 
 **Pengalaman**
 - 📱 Mobile-first, UI pastel yang lembut, efek suara dan layar penuh
+- 👋 Pop-up sambutan di kunjungan pertama (buat room, cara bergabung, akun); dibuka lagi lewat "Cara mulai"
 - 🧑‍💼 Panel admin untuk kamus, lobi aktif, dan emoji
 
 ---
